@@ -9,24 +9,32 @@ import { PassportPage } from '@/features/passport/passport-page'
 import { EvaluationsPage } from '@/features/evaluations/evaluations-page'
 import { SchedulePage } from '@/features/schedule/schedule-page'
 import { SettingsPage } from '@/features/settings/settings-page'
+import { LoginPage } from '@/features/auth/login-page'
+import { useAuthStore } from '@/store/auth-store'
 
 export default function App() {
+  const token = useAuthStore((s) => s.token)
+
   return (
     <BrowserRouter>
       <Toaster position="top-right" richColors />
-      <AppDataBoot>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/datlings" element={<DatlingsPage />} />
-            <Route path="/leaderboard" element={<LeaderboardPage />} />
-            <Route path="/passport/:id" element={<PassportPage />} />
-            <Route path="/evaluations" element={<EvaluationsPage />} />
-            <Route path="/schedule" element={<SchedulePage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-          </Route>
-        </Routes>
-      </AppDataBoot>
+      {!token ? (
+        <LoginPage />
+      ) : (
+        <AppDataBoot>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/datlings" element={<DatlingsPage />} />
+              <Route path="/leaderboard" element={<LeaderboardPage />} />
+              <Route path="/passport/:id" element={<PassportPage />} />
+              <Route path="/evaluations" element={<EvaluationsPage />} />
+              <Route path="/schedule" element={<SchedulePage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+            </Route>
+          </Routes>
+        </AppDataBoot>
+      )}
     </BrowserRouter>
   )
 }
