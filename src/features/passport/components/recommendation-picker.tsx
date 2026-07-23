@@ -5,12 +5,14 @@ import { cn } from '@/lib/utils'
 export function RecommendationPicker({
   value,
   onChange,
+  labelledBy,
 }: {
   value: RecommendationKey
   onChange: (value: RecommendationKey) => void
+  labelledBy?: string
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" role="group" aria-labelledby={labelledBy}>
       {RECOMMENDATIONS.map((rec) => (
         <button
           key={rec.key}

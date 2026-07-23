@@ -34,12 +34,14 @@ export function EditPassportDialog({
   const [name, setName] = useState(datling.name)
   const [mentor, setMentor] = useState(datling.mentor)
   const [batch, setBatch] = useState(datling.batch)
+  const [submitting, setSubmitting] = useState(false)
 
   async function handleSave() {
     if (!batch.trim() || !mentor.trim()) {
       toast.error('Batch and Mentor are required')
       return
     }
+    setSubmitting(true)
     try {
       await updateDatling(datling.id, {
         name,
@@ -50,6 +52,8 @@ export function EditPassportDialog({
       onOpenChange(false)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update passport')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -79,8 +83,8 @@ export function EditPassportDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleSave}>Save changes</Button>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
+          <Button onClick={handleSave} loading={submitting}>Save changes</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

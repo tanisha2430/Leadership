@@ -144,7 +144,7 @@ export function SessionFormDialog({
 
         <DialogFooter>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-          <Button onClick={handleSubmit} disabled={saving}>{session ? 'Save changes' : 'Add session'}</Button>
+          <Button onClick={handleSubmit} loading={saving}>{session ? 'Save changes' : 'Add session'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

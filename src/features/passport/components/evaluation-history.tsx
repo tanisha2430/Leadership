@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, ChevronDown } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { formatDate } from '@/lib/utils'
-import { TOTAL_SCORE_MAX, type Evaluation } from '@/lib/types'
+import { cn, formatDate } from '@/lib/utils'
+import { EVALUATION_CATEGORIES, TOTAL_SCORE_MAX, type Evaluation } from '@/lib/types'
 import { AddEvaluationDialog } from '@/features/passport/components/add-evaluation-dialog'
 import { DeleteEvaluationDialog } from '@/features/passport/components/delete-evaluation-dialog'
 import { RecommendationStars } from '@/features/passport/components/recommendation-picker'
@@ -14,6 +14,7 @@ export function EvaluationHistory({ datlingId, evaluations }: { datlingId: strin
   const [addOpen, setAddOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<Evaluation | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Evaluation | null>(null)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
   const chartData = evaluations.map((e) => ({
     round: e.evaluationRound,
     score: Math.round(e.totalScore),
@@ -101,6 +102,29 @@ export function EvaluationHistory({ datlingId, evaluations }: { datlingId: strin
                     <p className="text-sm text-foreground">{ev.improvementAreas || 'None'}</p>
                   </div>
                 </div>
+
+                <button
+                  onClick={() => setExpandedId(expandedId === ev.id ? null : ev.id)}
+                  className="mt-2 flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                >
+                  <ChevronDown className={cn('h-3 w-3 transition-transform', expandedId === ev.id && 'rotate-180')} />
+                  {expandedId === ev.id ? 'Hide' : 'View'} category breakdown
+                </button>
+
+                {expandedId === ev.id && (
+                  <div className="mt-2 space-y-1.5 rounded-md border border-border bg-muted p-3">
+                    {EVALUATION_CATEGORIES.map((cat) => {
+                      const mark = ev.scores[cat.key]
+                      return (
+                        <div key={cat.key} className="grid grid-cols-[1fr_3.5rem_1fr] gap-2 text-xs">
+                          <span className="text-foreground">{cat.label}</span>
+                          <span className="text-muted-foreground">{mark.given} / {cat.weight}</span>
+                          <span className="text-muted-foreground">{mark.remark || '—'}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
 
                 {i < arr.length - 1 && <Separator className="mt-4" />}
               </div>

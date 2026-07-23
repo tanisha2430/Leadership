@@ -31,6 +31,7 @@ export function AwardBadgeDialog({
   const available = BADGE_DEFS.filter((b) => !existingBadgeKeys.includes(b.key))
   const [badgeKey, setBadgeKey] = useState<string>(available[0]?.key ?? '')
   const [awardedBy, setAwardedBy] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   async function handleAward() {
     const def = BADGE_DEFS.find((b) => b.key === badgeKey)
@@ -39,6 +40,7 @@ export function AwardBadgeDialog({
       toast.error('Awarded by is required')
       return
     }
+    setSubmitting(true)
     try {
       await awardBadge(datlingId, {
         key: def.key,
@@ -51,6 +53,8 @@ export function AwardBadgeDialog({
       onOpenChange(false)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to award badge')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -88,8 +92,8 @@ export function AwardBadgeDialog({
         )}
 
         <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleAward} disabled={available.length === 0}>Award badge</Button>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
+          <Button onClick={handleAward} disabled={available.length === 0} loading={submitting}>Award badge</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -54,8 +54,8 @@ export function DeleteDatlingDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={deleting}>
             Cancel
           </Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
-            {deleting ? 'Deleting…' : 'Delete Datling'}
+          <Button variant="destructive" onClick={handleDelete} loading={deleting}>
+            Delete Datling
           </Button>
         </DialogFooter>
       </DialogContent>

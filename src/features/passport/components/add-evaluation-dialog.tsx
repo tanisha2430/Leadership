@@ -64,6 +64,7 @@ export function AddEvaluationDialog({
   const [strengths, setStrengths] = useState(evaluation?.strengths ?? '')
   const [improvementAreas, setImprovementAreas] = useState(evaluation?.improvementAreas ?? '')
   const [recommendation, setRecommendation] = useState<RecommendationKey>(evaluation?.recommendation ?? 'good')
+  const [submitting, setSubmitting] = useState(false)
 
   function setMark(key: EvaluationCategoryKey, max: number, patch: Partial<CategoryMark>) {
     setScores((prev) => {
@@ -108,6 +109,7 @@ export function AddEvaluationDialog({
       recommendation,
     }
 
+    setSubmitting(true)
     try {
       if (isEditing && evaluation) {
         await updateEvaluation(datlingId, evaluation.id, payload)
@@ -120,6 +122,8 @@ export function AddEvaluationDialog({
       onOpenChange(false)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save evaluation')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -133,27 +137,29 @@ export function AddEvaluationDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-[28rem] space-y-5 overflow-y-auto pr-1 scrollbar-thin">
+        <div className="max-h-[28rem] space-y-5 overflow-y-auto p-1 scrollbar-thin">
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               General Information
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5">
-                <Label>Evaluator Name</Label>
-                <Input value={evaluatorName} onChange={(e) => setEvaluatorName(e.target.value)} />
+                <Label htmlFor="eval-evaluator-name">Evaluator Name</Label>
+                <Input id="eval-evaluator-name" value={evaluatorName} onChange={(e) => setEvaluatorName(e.target.value)} />
               </div>
               <div className="grid gap-1.5">
-                <Label>Designation</Label>
+                <Label htmlFor="eval-designation">Designation</Label>
                 <Input
+                  id="eval-designation"
                   value={evaluatorDesignation}
                   onChange={(e) => setEvaluatorDesignation(e.target.value)}
                   placeholder="e.g. Senior Software Engineer"
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label>Department</Label>
+                <Label htmlFor="eval-department">Department</Label>
                 <Input
+                  id="eval-department"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   placeholder="e.g. Engineering"
@@ -170,27 +176,36 @@ export function AddEvaluationDialog({
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Evaluation Parameters
             </p>
-            <div className="space-y-3">
-              {EVALUATION_CATEGORIES.map((cat) => (
-                <div key={cat.key} className="grid grid-cols-[1fr_5rem_1fr] items-center gap-2">
-                  <Label className="text-foreground">
-                    {cat.label} <span className="text-muted-foreground">(max {cat.weight})</span>
-                  </Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={cat.weight}
-                    value={scores[cat.key].given || ''}
-                    placeholder="0"
-                    onChange={(e) => setMark(cat.key, cat.weight, { given: Number(e.target.value) || 0 })}
-                  />
-                  <Input
-                    placeholder="Remarks"
-                    value={scores[cat.key].remark}
-                    onChange={(e) => setMark(cat.key, cat.weight, { remark: e.target.value })}
-                  />
-                </div>
-              ))}
+            <div className="space-y-2">
+              <div className="grid grid-cols-[1fr_5rem_1fr] gap-2 px-0.5 text-xs font-medium text-muted-foreground">
+                <span>Category</span>
+                <span>Given</span>
+                <span>Remarks</span>
+              </div>
+              <div className="space-y-2">
+                {EVALUATION_CATEGORIES.map((cat) => (
+                  <div key={cat.key} className="grid grid-cols-[1fr_5rem_1fr] items-center gap-2">
+                    <span className="text-sm text-foreground">
+                      {cat.label} <span className="text-xs text-muted-foreground">(max {cat.weight})</span>
+                    </span>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={cat.weight}
+                      value={scores[cat.key].given || ''}
+                      placeholder="0"
+                      aria-label={`${cat.label} — given marks, out of ${cat.weight}`}
+                      onChange={(e) => setMark(cat.key, cat.weight, { given: Number(e.target.value) || 0 })}
+                    />
+                    <Input
+                      placeholder="Remarks"
+                      value={scores[cat.key].remark}
+                      aria-label={`${cat.label} — remarks`}
+                      onChange={(e) => setMark(cat.key, cat.weight, { remark: e.target.value })}
+                    />
+                  </div>
+                ))}
+              </div>
               <div className="flex items-center justify-between rounded-md bg-muted px-3 py-2 text-sm font-semibold text-foreground">
                 <span>Total</span>
                 <span>{total} / {TOTAL_SCORE_MAX}</span>
@@ -204,28 +219,38 @@ export function AddEvaluationDialog({
             </p>
             <div className="space-y-3">
               <div className="grid gap-1.5">
-                <Label>Strengths</Label>
-                <Textarea value={strengths} onChange={(e) => setStrengths(e.target.value)} placeholder="What stood out this round…" />
+                <Label htmlFor="eval-strengths">Strengths</Label>
+                <Textarea
+                  id="eval-strengths"
+                  value={strengths}
+                  onChange={(e) => setStrengths(e.target.value)}
+                  placeholder="What stood out this round…"
+                />
               </div>
               <div className="grid gap-1.5">
-                <Label>Areas of Improvement</Label>
+                <Label htmlFor="eval-improvement">Areas of Improvement</Label>
                 <Textarea
+                  id="eval-improvement"
                   value={improvementAreas}
                   onChange={(e) => setImprovementAreas(e.target.value)}
                   placeholder="What to focus on next, or 'None'…"
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label>Trainer Recommendation</Label>
-                <RecommendationPicker value={recommendation} onChange={setRecommendation} />
+                <Label id="eval-recommendation-label">Trainer Recommendation</Label>
+                <RecommendationPicker
+                  value={recommendation}
+                  onChange={setRecommendation}
+                  labelledBy="eval-recommendation-label"
+                />
               </div>
             </div>
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleSubmit}>{isEditing ? 'Save changes' : 'Submit evaluation'}</Button>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
+          <Button onClick={handleSubmit} loading={submitting}>{isEditing ? 'Save changes' : 'Submit evaluation'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

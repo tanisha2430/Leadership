@@ -25,7 +25,7 @@ export function getPreviousOverallScore(datling: Datling): number {
 }
 
 export function computeEvaluationRound(existingEvaluationCount: number): string {
-  return `Day ${existingEvaluationCount * 2 + 1}`
+  return `Day ${existingEvaluationCount + 1}`
 }
 
 /**

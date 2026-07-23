@@ -50,8 +50,8 @@ export function DeleteEvaluationDialog({
         </DialogHeader>
         <DialogFooter>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={deleting}>Cancel</Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
-            {deleting ? 'Removing…' : 'Remove'}
+          <Button variant="destructive" onClick={handleDelete} loading={deleting}>
+            Remove
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -32,6 +32,7 @@ export function CreateDatlingDialog({
   const [email, setEmail] = useState('')
   const [batch, setBatch] = useState('')
   const [mentor, setMentor] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   function reset() {
     setName('')
@@ -65,6 +66,7 @@ export function CreateDatlingDialog({
       evaluationStatus: 'due',
     }
 
+    setSubmitting(true)
     try {
       const created = await addDatling(input)
       toast.success(`${created.name} added to ${batch}`)
@@ -72,6 +74,8 @@ export function CreateDatlingDialog({
       onOpenChange(false)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to create datling')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -110,8 +114,8 @@ export function CreateDatlingDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleCreate}>Create passport</Button>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
+          <Button onClick={handleCreate} loading={submitting}>Create passport</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
