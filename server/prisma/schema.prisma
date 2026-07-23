@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EvaluationStatus {
+  up_to_date
+  due
+  overdue
+}
+
+enum RecommendationKey {
+  outstanding
+  very_good
+  good
+  needs_improvement
+}
+
+model Datling {
+  id               String            @id @default(cuid())
+  employeeId       String            @unique
+  name             String
+  photoUrl         String?
+  batch            String
+  mentor           String
+  email            String
+  joinedOn         DateTime
+  xp               Int               @default(0)
+  evaluationStatus EvaluationStatus  @default(due)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  evaluations Evaluation[]
+  badges      Badge[]
+  activity    ActivityItem[]
+}
+
+model Evaluation {
+  id                  String            @id @default(cuid())
+  datlingId           String
+  datling             Datling           @relation(fields: [datlingId], references: [id], onDelete: Cascade)
+  date                DateTime          @default(now())
+  evaluationRound     String
+  evaluatorName       String
+  evaluatorDesignation String
+  department          String
+  scores              Json
+  totalScore          Float
+  strengths           String
+  improvementAreas    String
+  recommendation      RecommendationKey
+
+  @@index([datlingId])
+}
+
+model Badge {
+  id          String   @id @default(cuid())
+  datlingId   String
+  datling     Datling  @relation(fields: [datlingId], references: [id], onDelete: Cascade)
+  key         String
+  label       String
+  description String
+  awardedOn   DateTime @default(now())
+  awardedBy   String
+
+  @@index([datlingId])
+}
+
+model ScheduleSession {
+  id     String @id @default(cuid())
+  date   DateTime
+  time   String
+  title  String
+  batch  String
+  trainer String
+  status String
+  location String
+  notes  String?
+}
+
+model ActivityItem {
+  id        String   @id @default(cuid())
+  type      String
+  message   String
+  timestamp DateTime @default(now())
+  datlingId String?
+  datling   Datling? @relation(fields: [datlingId], references: [id], onDelete: SetNull)
+}
