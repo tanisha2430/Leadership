@@ -1,14 +1,11 @@
 import { useMemo } from 'react'
-import { Moon, Sun, FileSpreadsheet, FileDown } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { useTheme } from '@/hooks/use-theme'
 import { useDatlingStore } from '@/store/datling-store'
-import { exportExcel, downloadBatchReportPdf } from '@/services/pdf.service'
 
 export function SettingsPage() {
   const { theme, toggle } = useTheme()
@@ -64,33 +61,6 @@ export function SettingsPage() {
           ) : (
             mentors.map((m) => <Badge key={m} variant="secondary">{m}</Badge>)
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Exports</CardTitle>
-          <CardDescription>Generate reports for sharing outside the dashboard.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-foreground">Batch Report PDF</span>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={batches.length === 0}
-              onClick={() => downloadBatchReportPdf(batches[0])}
-            >
-              <FileDown className="h-3.5 w-3.5" /> Download
-            </Button>
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-foreground">Full Batch Data (Excel)</span>
-            <Button variant="secondary" size="sm" onClick={() => exportExcel('Batch data')}>
-              <FileSpreadsheet className="h-3.5 w-3.5" /> Export
-            </Button>
-          </div>
         </CardContent>
       </Card>
     </div>

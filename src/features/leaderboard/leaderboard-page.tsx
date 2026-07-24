@@ -1,13 +1,10 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FileDown, FileSpreadsheet } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Podium } from '@/features/leaderboard/components/podium'
 import { LeaderboardRow } from '@/features/leaderboard/components/leaderboard-row'
 import { useDatlingStore } from '@/store/datling-store'
 import { computeLeaderboard } from '@/services/leaderboard.service'
-import { downloadLeaderboardPdf, exportExcel } from '@/services/pdf.service'
 
 export function LeaderboardPage() {
   const datlings = useDatlingStore((s) => s.datlings)
@@ -36,12 +33,6 @@ export function LeaderboardPage() {
               {batchOptions.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="secondary" onClick={() => downloadLeaderboardPdf(ranked)}>
-            <FileDown className="h-3.5 w-3.5" /> PDF
-          </Button>
-          <Button variant="secondary" onClick={() => exportExcel('Leaderboard')}>
-            <FileSpreadsheet className="h-3.5 w-3.5" /> Excel
-          </Button>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Copy, Check, FileDown, Sparkles } from 'lucide-react'
+import { Copy, Check, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,8 +10,6 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import { generateDailyDigest } from '@/services/digest.service'
-import { computeLeaderboard } from '@/services/leaderboard.service'
-import { downloadLeaderboardPdf } from '@/services/pdf.service'
 import { useDatlingStore } from '@/store/datling-store'
 import { useScheduleStore } from '@/store/schedule-store'
 import { getProgramDayNumber } from '@/lib/utils'
@@ -52,7 +50,7 @@ export function DailyDigestDialog({
             Daily Digest — Day {dayNumber}
           </DialogTitle>
           <DialogDescription>
-            Ready to share in your team channel. Copy the summary or export a PDF.
+            Ready to share in your team channel. Copy the summary below.
           </DialogDescription>
         </DialogHeader>
 
@@ -60,17 +58,7 @@ export function DailyDigestDialog({
           {digestText}
         </pre>
 
-        <DialogFooter className="flex-wrap items-center justify-between sm:justify-between">
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => downloadLeaderboardPdf(computeLeaderboard(datlings))}
-            >
-              <FileDown className="h-3.5 w-3.5" />
-              Leaderboard PDF
-            </Button>
-          </div>
+        <DialogFooter>
           <Button size="sm" onClick={handleCopy}>
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? 'Copied' : 'Copy summary'}

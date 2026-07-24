@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, FileDown, Pencil, Trash2, Trophy } from 'lucide-react'
+import { ArrowLeft, Pencil, Trash2, Trophy } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { initials } from '@/lib/utils'
 import type { RankedDatling } from '@/lib/types'
-import { downloadPassportPdf } from '@/services/pdf.service'
 import { EditPassportDialog } from '@/features/passport/components/edit-passport-dialog'
 import { DeleteDatlingDialog } from '@/features/datlings/components/delete-datling-dialog'
 import { useAuthStore } from '@/store/auth-store'
@@ -68,9 +67,6 @@ export function ProfileHeader({ datling }: { datling: RankedDatling }) {
               <Pencil className="h-3.5 w-3.5" /> Edit Passport
             </Button>
           )}
-          <Button variant="secondary" onClick={() => downloadPassportPdf(datling)}>
-            <FileDown className="h-3.5 w-3.5" /> Passport PDF
-          </Button>
           {isLead && (
             <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
               <Trash2 className="h-3.5 w-3.5" /> Delete
