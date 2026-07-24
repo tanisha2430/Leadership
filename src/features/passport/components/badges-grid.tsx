@@ -8,10 +8,12 @@ import { formatDate } from '@/lib/utils'
 import type { Badge as BadgeType } from '@/lib/types'
 import { AwardBadgeDialog } from '@/features/passport/components/award-badge-dialog'
 import { useDatlingStore } from '@/store/datling-store'
+import { useAuthStore } from '@/store/auth-store'
 
 export function BadgesGrid({ datlingId, badges }: { datlingId: string; badges: BadgeType[] }) {
   const [open, setOpen] = useState(false)
   const deleteBadge = useDatlingStore((s) => s.deleteBadge)
+  const isLead = useAuthStore((s) => s.role === 'lead')
 
   async function handleRemove(badge: BadgeType) {
     try {
@@ -26,9 +28,11 @@ export function BadgesGrid({ datlingId, badges }: { datlingId: string; badges: B
     <Card>
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle>Badges</CardTitle>
-        <Button size="sm" onClick={() => setOpen(true)}>
-          <Plus className="h-3.5 w-3.5" /> Award Badge
-        </Button>
+        {isLead && (
+          <Button size="sm" onClick={() => setOpen(true)}>
+            <Plus className="h-3.5 w-3.5" /> Award Badge
+          </Button>
+        )}
       </CardHeader>
       <CardContent>
         {badges.length === 0 ? (
@@ -43,13 +47,15 @@ export function BadgesGrid({ datlingId, badges }: { datlingId: string; badges: B
                 transition={{ delay: i * 0.04 }}
                 className="group relative flex flex-col items-center gap-2 rounded-md border border-border p-4 text-center"
               >
-                <button
-                  onClick={() => handleRemove(b)}
-                  className="absolute right-1.5 top-1.5 rounded-full p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-surface-hover hover:text-danger group-hover:opacity-100"
-                  aria-label={`Remove ${b.label}`}
-                >
-                  <X className="h-3 w-3" />
-                </button>
+                {isLead && (
+                  <button
+                    onClick={() => handleRemove(b)}
+                    className="absolute right-1.5 top-1.5 rounded-full p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-surface-hover hover:text-danger group-hover:opacity-100"
+                    aria-label={`Remove ${b.label}`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Award className="h-5 w-5" />
                 </div>

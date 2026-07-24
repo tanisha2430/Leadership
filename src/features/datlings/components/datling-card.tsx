@@ -16,6 +16,7 @@ import { initials } from '@/lib/utils'
 import { TOTAL_SCORE_MAX, type Datling } from '@/lib/types'
 import { getOverallScore } from '@/services/scoring.service'
 import { DeleteDatlingDialog } from '@/features/datlings/components/delete-datling-dialog'
+import { useAuthStore } from '@/store/auth-store'
 
 const STATUS_VARIANT: Record<Datling['evaluationStatus'], 'success' | 'warning' | 'danger'> = {
   'up-to-date': 'success',
@@ -27,6 +28,7 @@ export function DatlingCard({ datling }: { datling: Datling }) {
   const navigate = useNavigate()
   const overallScore = getOverallScore(datling)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const isLead = useAuthStore((s) => s.role === 'lead')
 
   return (
     <Card
@@ -42,26 +44,28 @@ export function DatlingCard({ datling }: { datling: Datling }) {
           <p className="truncate text-xs text-muted-foreground">{datling.employeeId} · {datling.batch}</p>
         </div>
         <Badge variant={STATUS_VARIANT[datling.evaluationStatus]}>{datling.evaluationStatus}</Badge>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 shrink-0"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <DropdownMenuItem
-              className="text-danger focus:text-danger"
-              onClick={() => setDeleteOpen(true)}
-            >
-              <Trash2 className="h-3.5 w-3.5" /> Delete Datling
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {isLead && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 shrink-0"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem
+                className="text-danger focus:text-danger"
+                onClick={() => setDeleteOpen(true)}
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Delete Datling
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
 
       <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">

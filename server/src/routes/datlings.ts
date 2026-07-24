@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { prisma } from '../db.js'
 import { serializeDatling, evaluationStatusToDb, recommendationToDb } from '../serializers.js'
+import { requireLead } from '../middleware/require-lead.js'
 
 const router = Router()
 
@@ -32,7 +33,7 @@ router.get('/:id', async (req, res) => {
   res.json(serializeDatling(datling))
 })
 
-router.post('/', async (req, res) => {
+router.post('/', requireLead, async (req, res) => {
   const body = req.body
   const maxAttempts = 3
   let lastError: unknown
@@ -64,7 +65,7 @@ router.post('/', async (req, res) => {
   throw lastError
 })
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', requireLead, async (req, res) => {
   const body = req.body
   const patch: Record<string, unknown> = {}
   if (body.name !== undefined) patch.name = body.name
@@ -80,7 +81,7 @@ router.patch('/:id', async (req, res) => {
   res.json(serializeDatling(updated))
 })
 
-router.post('/:id/evaluations', async (req, res) => {
+router.post('/:id/evaluations', requireLead, async (req, res) => {
   const e = req.body
   await prisma.evaluation.create({
     data: {
@@ -112,7 +113,7 @@ router.post('/:id/evaluations', async (req, res) => {
   res.status(201).json(serializeDatling(updated))
 })
 
-router.patch('/:id/evaluations/:evaluationId', async (req, res) => {
+router.patch('/:id/evaluations/:evaluationId', requireLead, async (req, res) => {
   const e = req.body
   const patch: Record<string, unknown> = {}
   if (e.date !== undefined) patch.date = new Date(e.date)
@@ -135,21 +136,21 @@ router.patch('/:id/evaluations/:evaluationId', async (req, res) => {
   res.json(serializeDatling(updated))
 })
 
-router.delete('/:id/evaluations/:evaluationId', async (req, res) => {
+router.delete('/:id/evaluations/:evaluationId', requireLead, async (req, res) => {
   await prisma.evaluation.delete({ where: { id: req.params.evaluationId, datlingId: req.params.id } })
   const updated = await prisma.datling.findUnique({ where: { id: req.params.id }, include: DATLING_INCLUDE })
   if (!updated) return res.status(404).json({ error: 'Datling not found' })
   res.json(serializeDatling(updated))
 })
 
-router.delete('/:id/badges/:key', async (req, res) => {
+router.delete('/:id/badges/:key', requireLead, async (req, res) => {
   await prisma.badge.deleteMany({ where: { datlingId: req.params.id, key: req.params.key } })
   const updated = await prisma.datling.findUnique({ where: { id: req.params.id }, include: DATLING_INCLUDE })
   if (!updated) return res.status(404).json({ error: 'Datling not found' })
   res.json(serializeDatling(updated))
 })
 
-router.post('/:id/badges', async (req, res) => {
+router.post('/:id/badges', requireLead, async (req, res) => {
   const b = req.body
   await prisma.badge.create({
     data: {
@@ -169,7 +170,7 @@ router.post('/:id/badges', async (req, res) => {
   res.status(201).json(serializeDatling(updated))
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireLead, async (req, res) => {
   const datling = await prisma.datling.findUnique({ where: { id: req.params.id } })
   if (!datling) return res.status(404).json({ error: 'Datling not found' })
   await prisma.datling.delete({ where: { id: req.params.id } })

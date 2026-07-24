@@ -7,6 +7,7 @@ import { DatlingCard } from '@/features/datlings/components/datling-card'
 import { DatlingsTable } from '@/features/datlings/components/datlings-table'
 import { CreateDatlingDialog } from '@/features/datlings/components/create-datling-dialog'
 import { useDatlingStore } from '@/store/datling-store'
+import { useAuthStore } from '@/store/auth-store'
 import type { Datling } from '@/lib/types'
 import { compareByScoreDesc, getOverallScore } from '@/services/scoring.service'
 
@@ -14,6 +15,7 @@ type SortKey = 'score-desc' | 'score-asc' | 'name-asc'
 
 export function DatlingsPage() {
   const datlings = useDatlingStore((s) => s.datlings)
+  const isLead = useAuthStore((s) => s.role === 'lead')
   const [view, setView] = useState<'card' | 'table'>('card')
   const [query, setQuery] = useState('')
   const [batch, setBatch] = useState<string>('all')
@@ -51,9 +53,11 @@ export function DatlingsPage() {
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Datlings</h1>
           <p className="text-sm text-muted-foreground">{filtered.length} of {datlings.length} datlings</p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="h-3.5 w-3.5" /> Add Datling
-        </Button>
+        {isLead && (
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5" /> Add Datling
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

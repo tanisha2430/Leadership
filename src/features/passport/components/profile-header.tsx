@@ -10,6 +10,7 @@ import type { RankedDatling } from '@/lib/types'
 import { downloadPassportPdf } from '@/services/pdf.service'
 import { EditPassportDialog } from '@/features/passport/components/edit-passport-dialog'
 import { DeleteDatlingDialog } from '@/features/datlings/components/delete-datling-dialog'
+import { useAuthStore } from '@/store/auth-store'
 
 const STATUS_VARIANT: Record<RankedDatling['evaluationStatus'], 'success' | 'warning' | 'danger'> = {
   'up-to-date': 'success',
@@ -21,6 +22,7 @@ export function ProfileHeader({ datling }: { datling: RankedDatling }) {
   const navigate = useNavigate()
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const isLead = useAuthStore((s) => s.role === 'lead')
 
   return (
     <Card className="p-6">
@@ -61,25 +63,31 @@ export function ProfileHeader({ datling }: { datling: RankedDatling }) {
         </div>
 
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => setEditOpen(true)}>
-            <Pencil className="h-3.5 w-3.5" /> Edit Passport
-          </Button>
+          {isLead && (
+            <Button variant="secondary" onClick={() => setEditOpen(true)}>
+              <Pencil className="h-3.5 w-3.5" /> Edit Passport
+            </Button>
+          )}
           <Button variant="secondary" onClick={() => downloadPassportPdf(datling)}>
             <FileDown className="h-3.5 w-3.5" /> Passport PDF
           </Button>
-          <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
-            <Trash2 className="h-3.5 w-3.5" /> Delete
-          </Button>
+          {isLead && (
+            <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
+              <Trash2 className="h-3.5 w-3.5" /> Delete
+            </Button>
+          )}
         </div>
       </div>
 
-      <EditPassportDialog datling={datling} open={editOpen} onOpenChange={setEditOpen} />
-      <DeleteDatlingDialog
-        datling={datling}
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        onDeleted={() => navigate('/datlings')}
-      />
+      {isLead && <EditPassportDialog datling={datling} open={editOpen} onOpenChange={setEditOpen} />}
+      {isLead && (
+        <DeleteDatlingDialog
+          datling={datling}
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          onDeleted={() => navigate('/datlings')}
+        />
+      )}
     </Card>
   )
 }

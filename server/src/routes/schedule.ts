@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { prisma } from '../db.js'
 import { serializeScheduleSession } from '../serializers.js'
+import { requireLead } from '../middleware/require-lead.js'
 
 const router = Router()
 
@@ -9,7 +10,7 @@ router.get('/', async (_req, res) => {
   res.json(sessions.map(serializeScheduleSession))
 })
 
-router.post('/', async (req, res) => {
+router.post('/', requireLead, async (req, res) => {
   const b = req.body
   const created = await prisma.scheduleSession.create({
     data: {
@@ -26,7 +27,7 @@ router.post('/', async (req, res) => {
   res.status(201).json(serializeScheduleSession(created))
 })
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', requireLead, async (req, res) => {
   const body = req.body
   const patch: Record<string, unknown> = {}
   if (body.date !== undefined) patch.date = new Date(body.date)
@@ -41,7 +42,7 @@ router.patch('/:id', async (req, res) => {
   res.json(serializeScheduleSession(updated))
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireLead, async (req, res) => {
   await prisma.scheduleSession.delete({ where: { id: req.params.id } })
   res.status(204).end()
 })

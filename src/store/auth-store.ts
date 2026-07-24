@@ -3,16 +3,32 @@ import { TOKEN_KEY } from '@/lib/api-client'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
 
+export type Role = 'lead' | 'datling'
+
+function decodeRole(token: string | null): Role | null {
+  if (!token) return null
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    return payload.role === 'lead' || payload.role === 'datling' ? payload.role : null
+  } catch {
+    return null
+  }
+}
+
 interface AuthStore {
   token: string | null
+  role: Role | null
   loading: boolean
   error: string | null
   login: (username: string, password: string) => Promise<boolean>
   logout: () => void
 }
 
+const initialToken = localStorage.getItem(TOKEN_KEY)
+
 export const useAuthStore = create<AuthStore>((set) => ({
-  token: localStorage.getItem(TOKEN_KEY),
+  token: initialToken,
+  role: decodeRole(initialToken),
   loading: false,
   error: null,
 
@@ -30,7 +46,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
         return false
       }
       localStorage.setItem(TOKEN_KEY, body.token)
-      set({ token: body.token, loading: false, error: null })
+      set({ token: body.token, role: decodeRole(body.token), loading: false, error: null })
       return true
     } catch {
       set({ loading: false, error: 'Could not reach the server' })
@@ -40,6 +56,6 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
   logout: () => {
     localStorage.removeItem(TOKEN_KEY)
-    set({ token: null })
+    set({ token: null, role: null })
   },
 }))

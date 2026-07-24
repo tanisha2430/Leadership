@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AppShell } from '@/components/layout/app-shell'
 import { AppDataBoot } from '@/components/app-data-boot'
@@ -14,6 +14,7 @@ import { useAuthStore } from '@/store/auth-store'
 
 export default function App() {
   const token = useAuthStore((s) => s.token)
+  const role = useAuthStore((s) => s.role)
 
   return (
     <BrowserRouter>
@@ -24,13 +25,14 @@ export default function App() {
         <AppDataBoot>
           <Routes>
             <Route element={<AppShell />}>
-              <Route path="/" element={<DashboardPage />} />
+              {role === 'lead' && <Route path="/" element={<DashboardPage />} />}
               <Route path="/datlings" element={<DatlingsPage />} />
               <Route path="/leaderboard" element={<LeaderboardPage />} />
               <Route path="/passport/:id" element={<PassportPage />} />
-              <Route path="/evaluations" element={<EvaluationsPage />} />
-              <Route path="/schedule" element={<SchedulePage />} />
-              <Route path="/settings" element={<SettingsPage />} />
+              {role === 'lead' && <Route path="/evaluations" element={<EvaluationsPage />} />}
+              {role === 'lead' && <Route path="/schedule" element={<SchedulePage />} />}
+              {role === 'lead' && <Route path="/settings" element={<SettingsPage />} />}
+              <Route path="*" element={<Navigate to={role === 'lead' ? '/' : '/datlings'} replace />} />
             </Route>
           </Routes>
         </AppDataBoot>

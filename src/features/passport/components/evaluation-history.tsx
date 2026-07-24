@@ -9,12 +9,14 @@ import { EVALUATION_CATEGORIES, TOTAL_SCORE_MAX, type Evaluation } from '@/lib/t
 import { AddEvaluationDialog } from '@/features/passport/components/add-evaluation-dialog'
 import { DeleteEvaluationDialog } from '@/features/passport/components/delete-evaluation-dialog'
 import { RecommendationStars } from '@/features/passport/components/recommendation-picker'
+import { useAuthStore } from '@/store/auth-store'
 
 export function EvaluationHistory({ datlingId, evaluations }: { datlingId: string; evaluations: Evaluation[] }) {
   const [addOpen, setAddOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<Evaluation | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Evaluation | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const isLead = useAuthStore((s) => s.role === 'lead')
   const chartData = evaluations.map((e) => ({
     round: e.evaluationRound,
     score: Math.round(e.totalScore),
@@ -25,9 +27,11 @@ export function EvaluationHistory({ datlingId, evaluations }: { datlingId: strin
     <Card>
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle>Evaluation History</CardTitle>
-        <Button size="sm" onClick={() => setAddOpen(true)}>
-          <Plus className="h-3.5 w-3.5" /> Add Evaluation
-        </Button>
+        {isLead && (
+          <Button size="sm" onClick={() => setAddOpen(true)}>
+            <Plus className="h-3.5 w-3.5" /> Add Evaluation
+          </Button>
+        )}
       </CardHeader>
       <CardContent className="space-y-6">
         {chartData.length > 0 ? (
@@ -67,19 +71,21 @@ export function EvaluationHistory({ datlingId, evaluations }: { datlingId: strin
                   </div>
                   <div className="flex items-center gap-2">
                     <RecommendationStars recommendation={ev.recommendation} />
-                    <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                      <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setEditTarget(ev)}>
-                        <Pencil className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 text-danger hover:text-danger"
-                        onClick={() => setDeleteTarget(ev)}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
+                    {isLead && (
+                      <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setEditTarget(ev)}>
+                          <Pencil className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-danger hover:text-danger"
+                          onClick={() => setDeleteTarget(ev)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
 

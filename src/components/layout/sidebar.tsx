@@ -1,10 +1,12 @@
 import { NavLink } from 'react-router-dom'
 import { GraduationCap } from 'lucide-react'
-import { cn, getProgramDayNumber } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { NAV_ITEMS } from '@/components/layout/nav-items'
+import { useAuthStore } from '@/store/auth-store'
 
 export function Sidebar() {
-  const dayNumber = getProgramDayNumber()
+  const role = useAuthStore((s) => s.role)
+  const items = NAV_ITEMS.filter((item) => role && item.roles.includes(role))
 
   return (
     <aside className="hidden w-60 flex-col border-r border-border bg-surface md:flex">
@@ -16,7 +18,7 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-0.5 px-3 py-4">
-        {NAV_ITEMS.map((item) => (
+        {items.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -35,13 +37,6 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
-
-      <div className="border-t border-border p-3">
-        <div className="rounded-md bg-muted px-3 py-2.5">
-          <p className="text-xs font-medium text-foreground">Fresher Batch 2026</p>
-          <p className="text-xs text-muted-foreground">Day {dayNumber} of onboarding</p>
-        </div>
-      </div>
     </aside>
   )
 }

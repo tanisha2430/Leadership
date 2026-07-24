@@ -17,6 +17,8 @@ import { CreateDatlingDialog } from '@/features/datlings/components/create-datli
 export function Topbar() {
   const { theme, toggle } = useTheme()
   const logout = useAuthStore((s) => s.logout)
+  const role = useAuthStore((s) => s.role)
+  const isLead = role === 'lead'
   const [digestOpen, setDigestOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
   const navigate = useNavigate()
@@ -35,14 +37,18 @@ export function Topbar() {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        <Button variant="secondary" size="sm" onClick={() => setDigestOpen(true)}>
-          <Sparkles className="h-3.5 w-3.5" />
-          Daily Digest
-        </Button>
-        <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="h-3.5 w-3.5" />
-          Add Datling
-        </Button>
+        {isLead && (
+          <Button variant="secondary" size="sm" onClick={() => setDigestOpen(true)}>
+            <Sparkles className="h-3.5 w-3.5" />
+            Daily Digest
+          </Button>
+        )}
+        {isLead && (
+          <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            Add Datling
+          </Button>
+        )}
         <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
