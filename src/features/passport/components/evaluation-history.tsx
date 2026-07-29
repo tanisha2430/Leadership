@@ -11,7 +11,15 @@ import { DeleteEvaluationDialog } from '@/features/passport/components/delete-ev
 import { RecommendationStars } from '@/features/passport/components/recommendation-picker'
 import { useAuthStore } from '@/store/auth-store'
 
-export function EvaluationHistory({ datlingId, evaluations }: { datlingId: string; evaluations: Evaluation[] }) {
+export function EvaluationHistory({
+  datlingId,
+  datlingName,
+  evaluations,
+}: {
+  datlingId: string
+  datlingName: string
+  evaluations: Evaluation[]
+}) {
   const [addOpen, setAddOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<Evaluation | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Evaluation | null>(null)
@@ -142,10 +150,11 @@ export function EvaluationHistory({ datlingId, evaluations }: { datlingId: strin
         </div>
       </CardContent>
 
-      <AddEvaluationDialog datlingId={datlingId} open={addOpen} onOpenChange={setAddOpen} />
+      <AddEvaluationDialog datlingId={datlingId} datlingName={datlingName} open={addOpen} onOpenChange={setAddOpen} />
       {editTarget && (
         <AddEvaluationDialog
           datlingId={datlingId}
+          datlingName={datlingName}
           evaluation={editTarget}
           open={!!editTarget}
           onOpenChange={(open) => !open && setEditTarget(null)}

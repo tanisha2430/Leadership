@@ -38,11 +38,13 @@ function toDateInputValue(iso: string) {
 
 export function AddEvaluationDialog({
   datlingId,
+  datlingName,
   evaluation,
   open,
   onOpenChange,
 }: {
   datlingId: string
+  datlingName: string
   evaluation?: Evaluation
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -131,7 +133,9 @@ export function AddEvaluationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit Evaluation' : 'Add Evaluation'}</DialogTitle>
+          <DialogTitle>
+            {isEditing ? 'Edit Evaluation' : 'Add Evaluation'} — {datlingName}
+          </DialogTitle>
           <DialogDescription>
             {evaluationRound} · Total: {total} / {TOTAL_SCORE_MAX}
           </DialogDescription>

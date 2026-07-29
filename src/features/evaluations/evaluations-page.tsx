@@ -23,7 +23,7 @@ export function EvaluationsPage() {
   const datlings = useDatlingStore((s) => s.datlings)
   const navigate = useNavigate()
   const [status, setStatus] = useState('all')
-  const [evaluatingId, setEvaluatingId] = useState<string | null>(null)
+  const [evaluating, setEvaluating] = useState<{ id: string; name: string } | null>(null)
 
   const filtered = useMemo(
     () => datlings.filter((d) => status === 'all' || d.evaluationStatus === status),
@@ -96,7 +96,7 @@ export function EvaluationsPage() {
                       <Badge variant={STATUS_VARIANT[d.evaluationStatus]}>{d.evaluationStatus}</Badge>
                     </TableCell>
                     <TableCell>
-                      <Button size="sm" variant="secondary" onClick={() => setEvaluatingId(d.id)}>
+                      <Button size="sm" variant="secondary" onClick={() => setEvaluating({ id: d.id, name: d.name })}>
                         Add Evaluation
                       </Button>
                     </TableCell>
@@ -108,11 +108,12 @@ export function EvaluationsPage() {
         </CardContent>
       </Card>
 
-      {evaluatingId && (
+      {evaluating && (
         <AddEvaluationDialog
-          datlingId={evaluatingId}
-          open={!!evaluatingId}
-          onOpenChange={(open) => !open && setEvaluatingId(null)}
+          datlingId={evaluating.id}
+          datlingName={evaluating.name}
+          open={!!evaluating}
+          onOpenChange={(open) => !open && setEvaluating(null)}
         />
       )}
     </div>

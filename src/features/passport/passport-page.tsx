@@ -27,7 +27,7 @@ export function PassportPage() {
         </TabsList>
 
         <TabsContent value="evaluations">
-          <EvaluationHistory datlingId={datling.id} evaluations={datling.evaluations} />
+          <EvaluationHistory datlingId={datling.id} datlingName={datling.name} evaluations={datling.evaluations} />
         </TabsContent>
         <TabsContent value="badges">
           <BadgesGrid datlingId={datling.id} badges={datling.badges} />
