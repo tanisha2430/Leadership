@@ -39,12 +39,10 @@ export function LeaderboardPage() {
       <Podium top3={top3} />
 
       <div className="rounded-lg border border-border bg-surface p-2">
-        <div className="grid grid-cols-[5.5rem_1fr_5rem_4rem_4rem_5rem_6rem] gap-3 px-3 py-2 text-xs font-medium text-muted-foreground">
+        <div className="grid grid-cols-[5.5rem_1fr_5rem_5rem_6rem] gap-3 px-3 py-2 text-xs font-medium text-muted-foreground">
           <span>Rank</span>
           <span>Datling</span>
           <span>Score</span>
-          <span>Trend</span>
-          <span>XP</span>
           <span>Badges</span>
           <span>Evaluation</span>
         </div>
